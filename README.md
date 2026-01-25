@@ -1,92 +1,261 @@
-# ReviewPolicy (Beta) - Developer Guide
+# Review Policy - Repository Intelligence Dashboard
 
-Welcome to the specific testing of **ReviewPolicy**! This tool is an AI-powered code reviewer that doesn't just lint your code—it understands your **Business Context** (via Jira) and **Architecture Decisions** (via ADRs).
+> AI-powered code review system with deep repository intelligence and automatic policy enforcement.
 
-## 🚀 Quick Start
+**Quick Start:** Pre-built Docker containers ready to run in 5 minutes!
 
-You have been provided with a standalone executable: `rp.exe`.
+## What This Does
 
-### 1. Prerequisites
-- **Git**: Must be installed and available in your PATH.
-- **API Key**: You need an Anthropic API Key for the AI features.
+Review Policy analyzes YOUR codebase to provide **engineer-useful intelligence**:
 
-### 2. Setup Environment
-Create a `.env` file in the same folder as `rp.exe` (or set these as system environment variables):
+- 🧠 **Real Business Understanding** - Extracts what your app actually does from README/docs (not just "TypeScript project")
+- 🏗️ **Architecture Visualization** - Auto-generates Mermaid diagrams showing components, databases, and services
+- ⚠️ **Actionable Violations** - Shows exact file locations and messages, not just counts
+- 📊 **Risk Intelligence** - Health scores, compliance frameworks, anti-pattern detection
+- 🔒 **Policy Enforcement** - ADR-based rules with automatic scanning
 
-```ini
-# Required for AI Features
-ANTHROPIC_API_KEY=sk-ant-...
+## Quick Start
 
-# Optional: For "Smart" Business Context Check
-JIRA_BASE_URL=https://your-domain.atlassian.net
-JIRA_EMAIL=your-email@company.com
-JIRA_API_TOKEN=your-jira-api-token
-JIRA_PROJECT_KEY=PROJ
+### Prerequisites
+
+- Docker or Podman
+- Git
+- That's it! No Node.js or build tools needed.
+
+### 3-Step Setup (5 Minutes)
+
+```bash
+# 1. Clone this repository
+git clone https://github.com/nihalcastelino/code-policy-public.git
+cd code-policy-public
+
+# 2. Start the services (pulls pre-built images)
+docker compose up -d
+
+# 3. Open the dashboard
+open http://localhost:3000
 ```
 
-### 3. Initialize your Repo
-Navigate to your git repository root and initialize a policy file:
+### Mount Your Local Repositories
 
-```powershell
-# Run from your repo root, pointing to the exe
-C:\path\to\rp.exe init
+To scan your own code, you need to mount your local directories:
+
+1. **Edit `docker-compose.yml`** and uncomment/add volume mounts:
+   ```yaml
+   volumes:
+     - review-policy-data:/data
+     # Mount your projects directory
+     - /path/to/your/projects:/repos
+   ```
+
+2. **Linux/Mac example:**
+   ```yaml
+   - /home/username/dev:/repos
+   - /Users/username/projects:/repos
+   ```
+
+3. **Windows example:**
+   ```yaml
+   - C:\Users\username\projects:/repos
+   ```
+
+4. **Restart the services:**
+   ```bash
+   docker compose down
+   docker compose up -d
+   ```
+
+5. **Add repository in dashboard:**
+   - Name: My Project
+   - Path: `/repos/my-project-name`
+
+### What You'll See
+
+1. **Dashboard** at http://localhost:3000
+2. **Empty repository list** - ready for you to add your own repositories
+3. Once you add a repository, you'll see:
+   - Business domain analysis from your README
+   - Architecture diagrams generated from your dependencies
+   - Anti-patterns detected in your code
+   - Compliance frameworks mentioned in your docs
+   - Tech stack breakdown from your package.json/requirements.txt
+
+## Getting Started with Your Repository
+
+### 1. Add Your Repository
+
+Click "Add Repository" and provide:
+- Repository name
+- Local path to your codebase (must be accessible to the Docker container)
+
+### 2. Run Initial Scan
+
+Click "Scan Repository" to generate intelligence. You'll see 5 sections:
+
+#### 1. Business Domain
+Extracted from your README.md:
 ```
-This looks for `CODE-POLICY.md`. If missing, it creates a default template. **Edit this file** to define your team's rules (e.g., "Always verify auth middleware").
+Description: [Your app's description from README]
+Purpose: [Why it was built - from Purpose/About sections]
+Features: [Key features listed in README]
+Tech Stack: [Detected from package.json/requirements.txt]
+Deployment: [Detected from deployment configs]
+```
+
+#### 2. Architecture
+Auto-generated Mermaid diagram showing:
+- Your application components
+- Database dependencies (PostgreSQL, MongoDB, etc.)
+- External services (APIs, cloud services)
+- Framework integrations
+
+Copy the generated diagram into [mermaid.live](https://mermaid.live) to visualize!
+
+#### 3. Patterns
+Anti-patterns detected in your code with **exact file locations**:
+```
+[Pattern Name] (X found)
+├─ src/your-file.ts:line
+│  [Specific violation message]
+│  [Remediation guidance]
+│  [ADR reference if applicable]
+```
+
+#### 4. Compliance
+- Frameworks: Detected from your code comments and documentation
+- Risk Areas: Identified based on your tech stack and data handling
+
+#### 5. Code Insights
+- Languages: Detected from your codebase
+- Frameworks: Identified from dependencies
+- Integrations: External services and APIs found in your code
+
+### Reports Tab
+
+View scan history with:
+- Health scores (0-100)
+- Critical risk counts
+- Violation details with file locations
+
+## What Makes This Different
+
+### ❌ Generic Code Readers
+```
+Repository: my-app
+Language: TypeScript
+Framework: Express
+Files: 42
+```
+
+### ✅ Review Policy Intelligence
+```
+What: [Real description extracted from YOUR README]
+Why: [Purpose and business value from YOUR docs]
+Who: [Target users identified from YOUR README]
+How: [Your actual tech stack from package.json/requirements.txt]
+
+Architecture:
+[Visual Mermaid diagram showing YOUR components]
+
+Violations:
+your-file.ts:42 - [Actual issues found in YOUR code]
+your-file.ts:103 - [Specific violations with locations]
+...with full ADR references and remediation guidance
+```
+
+## Stopping the Demo
+
+```bash
+# Stop services
+docker compose down
+
+# Remove all data (database, volumes)
+docker compose down -v
+```
+
+## Optional: Enable LLM Features
+
+All features work without API keys. To enable AI-powered analysis:
+
+1. Copy `.env.example` to `.env`
+2. Add your keys:
+   ```bash
+   OPENAI_API_KEY=sk-...
+   ANTHROPIC_API_KEY=sk-ant-...
+   ```
+3. Restart: `docker compose restart`
+
+## Architecture
+
+```
+Dashboard (Next.js 16) → SQLite DB → Worker Service
+    ↓                       ↓              ↓
+  Web UI              Scan History    Background Jobs
+  Reports            Intelligence     Policy Validation
+  Intelligence       Job Queue        Repository Scanning
+```
+
+## Troubleshooting
+
+### Port 3000 in use?
+Edit `docker-compose.yml`:
+```yaml
+ports:
+  - "3001:3000"  # Change to 3001
+```
+
+### Dashboard not starting?
+```bash
+# Check logs
+docker compose logs dashboard
+
+# Pull latest images
+docker compose pull
+docker compose up -d
+```
+
+### No data showing?
+```bash
+# Restart services
+docker compose restart dashboard
+```
+
+## Documentation
+
+- **[DEMO-SETUP.md](./DEMO-SETUP.md)** - Detailed setup and testing guide
+- **[.env.example](./.env.example)** - Optional environment variables
+
+## Features
+
+- ✅ Multi-repository management
+- ✅ Real-time intelligence analysis
+- ✅ ADR-based policy enforcement
+- ✅ Mermaid architecture diagrams
+- ✅ Health scoring and risk assessment
+- ✅ Dark mode UI
+- ✅ SQLite database (no external DB needed)
+- ✅ Docker-based deployment
+
+## Tech Stack
+
+- **Frontend:** Next.js 16, React 18, Tailwind CSS
+- **Backend:** Node.js 20, TypeScript
+- **Database:** SQLite with WAL mode
+- **Infrastructure:** Docker, Docker Compose
+- **Analysis:** AST parsing, pattern matching, README extraction
+
+## Support
+
+Questions or issues?
+- Check [DEMO-SETUP.md](./DEMO-SETUP.md) for detailed troubleshooting
+- File an issue: https://github.com/nihalcastelino/code-policy-public/issues
+
+## License
+
+MIT License - See LICENSE file for details
 
 ---
 
-## 🧪 How to Test (The "Magic" ✨)
+**Built with ❤️ using Next.js, TypeScript, and Docker**
 
-The tool works best when it has **Context**. Without context, it's just a linter.
-
-### Scenario A: The "Context-Aware" Review (Recommended)
-**Goal**: Verify that code matches architectural docs and Jira requirements.
-
-1.  **Ensure Context Exists**:
-    *   **Architecture**: Have a `docs/adr` folder (or just `docs/`) with some markdown files describing your system patterns.
-    *   **Jira**: Have a ticket (e.g., `PROJ-123`) that describes the feature you are working on.
-2.  **Create a PR/Branch**:
-    *   Name your branch with the ticket ID: `feature/PROJ-123-add-login`.
-    *   Make some changes that *might* conflict with your docs or the ticket (e.g., "Ticket says use OAuth, but you hardcoded a password").
-3.  **Run the Review**:
-    ```powershell
-    C:\path\to\rp.exe review-pr feature/PROJ-123-add-login --with-llm --adr-dir docs/
-    ```
-
-**What to look for**:
-*   Did it catch the conflict with the Jira ticket?
-*   Did it cite the specific ADR you violated?
-
-### Scenario C: The "Board of Directors" Consensus (Premium)
-**Goal**: Run a high-assurance review using 3 distinct AI Personas: The Architect (Claude), The Skeptic (OpenAI), and The Researcher (Gemini).
-
-1.  **Ensure Credentials**: You need `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, and `GOOGLE_API_KEY` in your `.env`.
-2.  **Run with Consensus**:
-    ```powershell
-    C:\path\to\rp.exe review-pr your-branch --consensus
-    ```
-    *(Note: This is slower but provides tiered confidence: Unanimous, Majority, or Dissenting)*
-
-### Scenario B: The "Policy" Review
-**Goal**: Verify hard rules defined in `CODE-POLICY.md`.
-
-1.  **Edit `CODE-POLICY.md`**: Add a rule like "No console.log allowed in critical paths."
-2.  **Run the Review**:
-    ```powershell
-    C:\path\to\rp.exe review-pr your-branch
-    ```
-    *(Note: `--with-llm` is optional here if the rule is simple, but recommended for reasoning)*
-
----
-
-## 🛠 Command Reference
-
-| Command | Description |
-| :--- | :--- |
-| `init` | Creates a default `CODE-POLICY.md` |
-| `validate` | Checks if your current policy file syntax is valid |
-| `review-pr <branch>` | Runs the review. <br>Flags:<br>`--with-llm`: Enable AI analysis<br>`--adr-dir <path>`: Path to architecture docs (default: `docs/adr`)<br>`--save <file.json>`: Save output to JSON |
-
-## ❓ Troubleshooting
-- **"Jira integration disabled"**: check your `.env` variables.
-- **"ADR directory not found"**: Ensure you point `--adr-dir` to a valid folder containing `.md` files.
+**Pre-built Images:** ghcr.io/nihalcastelino/review-policy-*

@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  # ReviewPolicy Dashboard (Next.js UI + API)
+  dashboard:
+    image: ghcr.io/nihalcastelino/review-policy-dashboard:latest
+    container_name: review-policy-dashboard
+    ports:
+      - "3000:3000"
+    volumes:
+      # Shared SQLite database
+      - review-policy-data:/data
+      # Mount your local repositories for scanning
+      # Example: Map your projects directory to /repos inside the container
+      # - /path/to/your/projects:/repos
+      # Then in the dashboard, add repository with path: /repos/your-project-name
+    environment:
+      # Application
+      - NODE_ENV=production
+      # Database
+      - DATABASE_URL=/data/workspace.db
+      # LLM Provider Keys (optional - all features work without them)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      # Integrations (optional)
+      - JIRA_BASE_URL=${JIRA_BASE_URL:-}
+      - JIRA_EMAIL=${JIRA_EMAIL:-}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN:-}
+      - TRELLO_API_KEY=${TRELLO_API_KEY:-}
+      - TRELLO_API_TOKEN=${TRELLO_API_TOKEN:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    depends_on:
+      - worker
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --tries=1 --spider http://localhost:3000 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # ReviewPolicy Worker (Job Queue Processor)
+  worker:
+    image: ghcr.io/nihalcastelino/review-policy-worker:latest
+    container_name: review-policy-worker
+    volumes:
+      # Shared SQLite database
+      - review-policy-data:/data
+      # Mount your local repositories for scanning (same as dashboard)
+      # - /path/to/your/projects:/repos
+    environment:
+      # Application
+      - NODE_ENV=production
+      # Database
+      - DATABASE_URL=/data/workspace.db
+      # LLM Provider Keys (optional)
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
+      # Integrations (optional)
+      - JIRA_BASE_URL=${JIRA_BASE_URL:-}
+      - JIRA_EMAIL=${JIRA_EMAIL:-}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN:-}
+      - TRELLO_API_KEY=${TRELLO_API_KEY:-}
+      - TRELLO_API_TOKEN=${TRELLO_API_TOKEN:-}
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+    restart: unless-stopped
+
+volumes:
+  review-policy-data:
+    driver: local
+
+networks:
+  default:
+    name: review-policy-network
