@@ -1,0 +1,37 @@
+version: 1
+exceptions:
+  - id: EXC-2026-0001
+    title: Allow missing CODE-POLICY during setup
+    ruleId: missing-code-policy
+    scope:
+      paths:
+        - '**'
+    justification:
+      reason: Repository is in initial setup phase, policy will be added post-onboarding
+      jira:
+        - SETUP-001
+    approval:
+      approvedBy:
+        - platform-architecture
+      approvedAt: '2026-03-15'
+    lifecycle:
+      createdAt: '2026-03-15'
+      expiresAt: '2027-01-01'
+    controls:
+      required:
+        - type: ticket_reference
+          value: SETUP-001
+    status: active
+  - id: EXC-2026-0002
+    title: Expired exception for testing
+    ruleId: no-hardcoded-secrets
+    scope: {}
+    justification:
+      reason: This was for a temporary migration
+    approval:
+      approvedBy:
+        - security-team
+    lifecycle:
+      createdAt: '2025-01-01'
+      expiresAt: '2025-06-01'
+    status: active

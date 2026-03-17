@@ -9,16 +9,21 @@ services:
       - NODE_ENV=production
       - API_PORT=3001
       - DATABASE_URL=/data/workspace.db
-      - LICENSE_KEY=${LICENSE_KEY:-demo-license-key}
+      - LICENSE_KEY=${LICENSE_KEY:-}
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
       - GITHUB_TOKEN=${GITHUB_TOKEN:-}
-      - LLM_PROVIDER=${LLM_PROVIDER:-anthropic}
+      - LLM_PROVIDER=${LLM_PROVIDER:-}
+      - LLM_MODEL=${LLM_MODEL:-}
+      - OLLAMA_URL=${OLLAMA_URL:-}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+      - OPENAI_COMPATIBLE_BASE_URL=${OPENAI_COMPATIBLE_BASE_URL:-}
+      - OPENAI_COMPATIBLE_API_KEY=${OPENAI_COMPATIBLE_API_KEY:-}
+      - OPENAI_COMPATIBLE_MODEL=${OPENAI_COMPATIBLE_MODEL:-}
       - LOCAL_MODELS_ENABLED=${LOCAL_MODELS_ENABLED:-true}
       - USE_TREE_SITTER=${USE_TREE_SITTER:-true}
       - REPOS_ROOT=/repos
-      - EMBEDDINGS_SERVICE_URL=http://embeddings:3003
       - SETTINGS_FILE_PATH=/data/.review-policy-settings.json
       - ENCRYPTION_KEY_FILE=/data/.review-policy-key
       - REPORTS_DIR=/data/reports
@@ -33,6 +38,13 @@ services:
       timeout: 10s
       retries: 3
       start_period: 40s
+    # Recommended resource limits (uncomment to apply):
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 2G
+    #     reservations:
+    #       memory: 512M
 
   dashboard:
     image: ghcr.io/nihalcastelino/review-policy-dashboard:beta
@@ -53,25 +65,13 @@ services:
     depends_on:
       api:
         condition: service_healthy
-
-  embeddings:
-    image: ghcr.io/nihalcastelino/review-policy-embeddings:beta
-    container_name: review-policy-embeddings-beta
-    restart: unless-stopped
-    ports:
-      - "${EMBEDDINGS_PORT:-3003}:3003"
-    environment:
-      - NODE_ENV=production
-      - PORT=3003
-      - MODELS_DIR=/models
-    volumes:
-      - review-policy-models:/models:rw
-    healthcheck:
-      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3003/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 60s
+    # Recommended resource limits (uncomment to apply):
+    # deploy:
+    #   resources:
+    #     limits:
+    #       memory: 1G
+    #     reservations:
+    #       memory: 256M
 
 volumes:
   review-policy-data:
