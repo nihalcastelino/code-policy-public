@@ -6,6 +6,7 @@
 
 - **Multi-LLM Review Engine** — Anthropic, OpenAI, Google Gemini, Ollama, or any OpenAI-compatible provider. Use one or combine multiple for consensus review.
 - **Zero-Config Static Analysis** — ESLint, npm audit, security pattern scanning, dependency freshness, and AI code detection out of the box.
+- **Infrastructure as Code** — First-class Terraform support with resource graph extraction, IaC-specific architecture rules, capability detection (HA, scaling, network isolation), and policy enforcement per resource type.
 - **Policy-as-Code** — Define your engineering standards in a `CODE-POLICY.md` file. The engine enforces them automatically.
 - **Automated PR Reviews** — GitHub App integration posts two-phase review comments: a fast prelim scan followed by a full intelligence report.
 - **Knowledge-Aware** — Indexes your ADRs, READMEs, and docs. The LLM reviewer understands your project's architectural decisions.
@@ -56,6 +57,9 @@ No LLM keys configured? ReviewPolicy still works — static analysis, security s
 | NL search queries | 10/day | Unlimited | Unlimited |
 | Multi-LLM consensus review | — | Yes | Yes |
 | AI code detection | — | Yes | Yes |
+| IaC scanning (Terraform) | Yes | Yes | Yes |
+| IaC architecture rules | — | Yes | Yes |
+| IaC policy enforcement | — | Yes | Yes |
 | Auto-fix with LLM critique | — | Yes | Yes |
 | Jira/Trello business context | — | Yes | Yes |
 | Learning engine | — | Yes | Yes |

@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.2.0-beta (2026-03-18)
+
+### Infrastructure as Code (IaC) Support
+First-class support for Terraform repositories with the same intelligence depth as application code repos.
+
+- **Knowledge Graph for IaC** — Terraform resources, modules, variables, outputs, providers, and data sources are extracted as first-class graph nodes with typed edges (uses-provider, references-variable, outputs-from, contains-resource, sources-module)
+- **IaC Business Intelligence** — Automatic capability detection from Terraform resource patterns: High Availability, Elastic Scaling, Network Isolation, DDoS Protection, Secrets Management, Serverless APIs, Container Orchestration, and more (14 capability patterns)
+- **IaC Architecture Auditing** — Built-in rules for common infrastructure anti-patterns: publicly accessible databases, overly permissive security groups, unencrypted S3 buckets, missing resource tags, missing backend configuration, unversioned module sources, undocumented variables
+- **IaC Policy Rules** — New `iac_rules` section in CODE-POLICY.md schema with platform-aware enforcement (Terraform, Kubernetes, CloudFormation). Define rules per resource type with attribute-level checks (`expected_value`, `forbidden_value`)
+- **IaC Policy Checker** — Validates `.tf` files against policy rules with brace-depth-aware resource block extraction
+- **Multi-cloud detection** — Identifies AWS, GCP, Azure providers from resource type prefixes and provider blocks
+- **Infrastructure complexity scoring** — Simple, moderate, or complex based on resource/module counts
+
+### Knowledge Graph Improvements
+- Knowledge graph endpoint now serves progressive scan data without requiring a local repo clone
+- Database fallback for partial graph data when filesystem cache is unavailable (Windows/non-Docker environments)
+
+---
+
 ## v0.1.0-beta (2026-03-17)
 
 First public beta release of ReviewPolicy.

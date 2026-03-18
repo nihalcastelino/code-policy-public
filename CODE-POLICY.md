@@ -55,6 +55,32 @@ testing:
     test_pattern: ".*\\.(test|spec)\\.(ts|js|tsx|jsx)$"
     enforcement: "WARN"
 
+# Infrastructure as Code rules (Terraform)
+# Uncomment and customize for IaC repositories
+# iac_rules:
+#   rules:
+#     - name: "no-public-databases"
+#       rule: "Databases must not be publicly accessible"
+#       severity: "high"
+#       enforcement: "BLOCK"
+#       platform: "terraform"
+#       resource_types: ["aws_db_instance", "aws_rds_cluster"]
+#       attribute: "publicly_accessible"
+#       forbidden_value: "true"
+#     - name: "s3-encryption"
+#       rule: "S3 buckets must have server-side encryption"
+#       severity: "high"
+#       enforcement: "BLOCK"
+#       platform: "terraform"
+#       resource_types: ["aws_s3_bucket"]
+#     - name: "required-tags"
+#       rule: "All resources must have Environment and Project tags"
+#       severity: "medium"
+#       enforcement: "WARN"
+#       platform: "terraform"
+#       resource_types: ["aws_instance", "aws_s3_bucket", "aws_db_instance"]
+#       attribute: "tags"
+
 ---
 
 # Code Review Policy
@@ -84,6 +110,15 @@ This is an auto-generated baseline policy for your project project.
 - Unit tests for business logic
 - Integration tests for critical paths
 - Update tests when changing behavior
+
+## Infrastructure as Code (Terraform)
+
+- **No public databases**: RDS instances must have `publicly_accessible = false`
+- **Restrict security groups**: Do not allow `0.0.0.0/0` ingress on all ports
+- **Encrypt storage**: S3 buckets must have server-side encryption enabled
+- **Tag resources**: All resources must have `Environment` and `Project` tags
+- **Version modules**: Module sources must use versioned references (not bare `main`)
+- **Backend config**: Root modules must define a `terraform { backend {} }` block
 
 ---
 
