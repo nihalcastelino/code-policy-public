@@ -1,7 +1,11 @@
+# ReviewPolicy Beta Stack
+# Pre-built images from GHCR — pull and run
+# See .env.example for all configuration options
+
 services:
   api:
     image: ghcr.io/nihalcastelino/review-policy-api:beta
-    container_name: review-policy-api-beta
+    container_name: review-policy-api
     restart: unless-stopped
     ports:
       - "${API_PORT:-3001}:3001"
@@ -9,46 +13,57 @@ services:
       - NODE_ENV=production
       - API_PORT=3001
       - DATABASE_URL=/data/workspace.db
+      - REPORTS_DIR=/data/reports
+      - SETTINGS_FILE_PATH=/data/.review-policy-settings.json
+      - ENCRYPTION_KEY_FILE=/data/.review-policy-key
+      - REPOS_ROOT=/repos
+      - RATE_LIMIT_MAX=5000
+      # License (optional — leave empty for Free tier)
       - LICENSE_KEY=${LICENSE_KEY:-}
+      # LLM Provider Keys (optional — system runs heuristic-only without them)
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - OPENAI_API_KEY=${OPENAI_API_KEY:-}
       - GOOGLE_API_KEY=${GOOGLE_API_KEY:-}
-      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
       - LLM_PROVIDER=${LLM_PROVIDER:-}
       - LLM_MODEL=${LLM_MODEL:-}
+      # Ollama / Local LLM (optional)
       - OLLAMA_URL=${OLLAMA_URL:-}
       - OLLAMA_MODEL=${OLLAMA_MODEL:-}
+      # OpenAI-Compatible Endpoint (optional — LM Studio, vLLM, DeepSeek, etc.)
       - OPENAI_COMPATIBLE_BASE_URL=${OPENAI_COMPATIBLE_BASE_URL:-}
       - OPENAI_COMPATIBLE_API_KEY=${OPENAI_COMPATIBLE_API_KEY:-}
       - OPENAI_COMPATIBLE_MODEL=${OPENAI_COMPATIBLE_MODEL:-}
+      # Local embeddings for semantic search (recommended)
       - LOCAL_MODELS_ENABLED=${LOCAL_MODELS_ENABLED:-true}
+      - LOCAL_EMBEDDINGS_ENABLED=${LOCAL_EMBEDDINGS_ENABLED:-true}
       - USE_TREE_SITTER=${USE_TREE_SITTER:-true}
-      - REPOS_ROOT=/repos
-      - SETTINGS_FILE_PATH=/data/.review-policy-settings.json
-      - ENCRYPTION_KEY_FILE=/data/.review-policy-key
-      - REPORTS_DIR=/data/reports
+      - ENABLE_KNOWLEDGE_GRAPH_LLM=true
+      # GitHub Integration (optional — for PR comments and status checks)
+      - GITHUB_TOKEN=${GITHUB_TOKEN:-}
+      - GITHUB_API_URL=${GITHUB_API_URL:-https://api.github.com}
+      # Jira Integration (optional — for business context in reviews)
+      - JIRA_HOST=${JIRA_HOST:-}
+      - JIRA_EMAIL=${JIRA_EMAIL:-}
+      - JIRA_API_TOKEN=${JIRA_API_TOKEN:-}
+      # Trello Integration (optional — for business context in reviews)
+      - TRELLO_API_KEY=${TRELLO_API_KEY:-}
+      - TRELLO_API_TOKEN=${TRELLO_API_TOKEN:-}
       - LOG_LEVEL=${LOG_LEVEL:-info}
     volumes:
       - review-policy-data:/data:rw
       - review-policy-models:/root/.cache/huggingface:rw
-      - ./repos:/repos:ro
+      - repos-clone-cache:/tmp/repos
+      - ${LOCAL_WORKSPACE:-./repos}:/repos:ro
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3001/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
-    # Recommended resource limits (uncomment to apply):
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 2G
-    #     reservations:
-    #       memory: 512M
+      start_period: 60s
 
   dashboard:
     image: ghcr.io/nihalcastelino/review-policy-dashboard:beta
-    container_name: review-policy-dashboard-beta
+    container_name: review-policy-dashboard
     restart: unless-stopped
     ports:
       - "${DASHBOARD_PORT:-3002}:3002"
@@ -56,25 +71,15 @@ services:
       - NODE_ENV=production
       - PORT=3002
       - API_URL=http://api:3001
-      - DATABASE_URL=/data/workspace.db
-      - REPORTS_DIR=/data/reports
-      - NOTIFICATION_CONFIG_PATH=/data/.notification-config.json
       - HOSTNAME=0.0.0.0
-    volumes:
-      - review-policy-data:/data:rw
     depends_on:
       api:
         condition: service_healthy
-    # Recommended resource limits (uncomment to apply):
-    # deploy:
-    #   resources:
-    #     limits:
-    #       memory: 1G
-    #     reservations:
-    #       memory: 256M
 
 volumes:
   review-policy-data:
     driver: local
   review-policy-models:
+    driver: local
+  repos-clone-cache:
     driver: local
